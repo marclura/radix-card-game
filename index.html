@@ -16,31 +16,47 @@
 
     <!-- welcome -->
 
-    <div id="scene-welcome" class="scene"">
+    <div id="scene-welcome" class="scene">
+
+        <div class="controller controller-p1">
+            <button class="btn-select btn-select-p1">Inizia</button>
+        </div>
         
         <div class="game-screen">
             <header>
                 <p class="h1">Benvenuto al gioco delle carte</p>
             </header>
-            <section>
-                <p>Premi il bottone per iniziare</p>
-            </section>
+            <p>Premi il bottone per iniziare</p>
         </div>
 
-        <div class="controller-container">
-            <div class="controller controller-p1">
-                <button class="btn-select btn-select-p1">Inizia</button>
-            </div>
-
-            <div class="controller controller-p2">
-                <button class="btn-select btn-select-p2">Inizia</button>
-            </div>
+        <div class="controller controller-p2">
+            <button class="btn-select btn-select-p2">Inizia</button>
         </div>
     </div>
 
     <!-- character select -->
 
     <div id="scene-character-select" class="scene">
+
+        <div class="controller controller-p1" id="character-selector-controller-p1">
+            <button class="btn-AB btn-A-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-up">
+                    <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
+                    <line x1="80.77" y1="221.1" x2="80.77"/>
+                </svg>
+            </button>
+            <button class="btn-AB btn-B-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-down">
+                    <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
+                    <line x1="80.77" y1="221.1" x2="80.77"/>
+                </svg>
+            </button>
+            <button class="btn-select-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
+                    <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
+                </svg>
+            </button>
+        </div>
     
         <div class="game-screen">
 
@@ -66,53 +82,49 @@
             </div>
         </section>
 
-        <div class="controller-container">
-            <div class="controller controller-p1" id="character-selector-controller-p1">
-                <button class="btn-AB btn-A-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-up">
-                        <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
-                        <line x1="80.77" y1="221.1" x2="80.77"/>
-                    </svg>
-                </button>
-                <button class="btn-AB btn-B-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-down">
-                        <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
-                        <line x1="80.77" y1="221.1" x2="80.77"/>
-                    </svg>
-                </button>
-                <button class="btn-select-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
-                        <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="controller controller-p2" id="character-selector-controller-p2">
-                <button class="btn-AB btn-A-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-up">
-                        <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
-                        <line x1="80.77" y1="221.1" x2="80.77"/>
-                    </svg>
-                </button>
-                <button class="btn-AB btn-B-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-down">
-                        <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
-                        <line x1="80.77" y1="221.1" x2="80.77"/>
-                    </svg>
-                </button>
-                <button class="btn-select-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
-                        <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
+        <div class="controller controller-p2" id="character-selector-controller-p2">
+            <button class="btn-AB btn-A-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-up">
+                    <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
+                    <line x1="80.77" y1="221.1" x2="80.77"/>
+                </svg>
+            </button>
+            <button class="btn-AB btn-B-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 161.54 235.24" class="btn-icon btn-arrow-down">
+                    <polyline points="154.47 147.4 80.77 221.1 7.07 147.4 80.77 221.1"/>
+                    <line x1="80.77" y1="221.1" x2="80.77"/>
+                </svg>
+            </button>
+            <button class="btn-select-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
+                    <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
+                </svg>
+            </button>
+        </div>            
     </div>
 
     <!-- bet -->
 
-    <div id="scene-bet" class="scene"">
+    <div id="scene-bet" class="scene">
+
+        <div class="controller controller-p1">
+            <button class="btn-AB btn-A-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 20"  class="btn-icon btn-minus">
+                    <line class="cls-1" y1="10" x2="158.74" y2="10"/>
+                </svg>
+            </button>
+            <button class="btn-AB btn-B-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 160" class="btn-icon btn-plus">
+                    <line class="cls-1" x1="79.37" y1="160" x2="79.37"/>
+                    <line class="cls-1" y1="80" x2="158.74" y2="80"/>
+                </svg>
+            </button>
+            <button class="btn-select btn-select-p1">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
+                    <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
+                </svg>
+            </button>
+        </div>
 
         <div class="game-screen">
             <header>
@@ -126,50 +138,58 @@
             </section>
         </div>
 
-        <div class="controller-container">
-            <div class="controller controller-p1">
-                <button class="btn-AB btn-A-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 20"  class="btn-icon btn-minus">
-                        <line class="cls-1" y1="10" x2="158.74" y2="10"/>
-                    </svg>
-                </button>
-                <button class="btn-AB btn-B-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 160" class="btn-icon btn-plus">
-                        <line class="cls-1" x1="79.37" y1="160" x2="79.37"/>
-                        <line class="cls-1" y1="80" x2="158.74" y2="80"/>
-                    </svg>
-                </button>
-                <button class="btn-select btn-select-p1">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
-                        <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
-                    </svg>
-                </button>
-            </div>
-
-            <div class="controller controller-p2">
-                <button class="btn-AB btn-A-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 20"  class="btn-icon btn-minus">
-                        <line class="cls-1" y1="10" x2="158.74" y2="10"/>
-                    </svg>
-                </button>
-                <button class="btn-AB btn-B-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 160" class="btn-icon btn-plus">
-                        <line class="cls-1" x1="79.37" y1="160" x2="79.37"/>
-                        <line class="cls-1" y1="80" x2="158.74" y2="80"/>
-                    </svg>
-                </button>
-                <button class="btn-select btn-select-p2">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
-                        <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
-                    </svg>
-                </button>
-            </div>
+        <div class="controller controller-p2">
+            <button class="btn-AB btn-A-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 20"  class="btn-icon btn-minus">
+                    <line class="cls-1" y1="10" x2="158.74" y2="10"/>
+                </svg>
+            </button>
+            <button class="btn-AB btn-B-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.74 160" class="btn-icon btn-plus">
+                    <line class="cls-1" x1="79.37" y1="160" x2="79.37"/>
+                    <line class="cls-1" y1="80" x2="158.74" y2="80"/>
+                </svg>
+            </button>
+            <button class="btn-select btn-select-p2">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 158.22 177.83" class="btn-icon btn-select">
+                    <polyline points="8.48 69.74 63.82 158.19 149.49 4.88"/>
+                </svg>
+            </button>
         </div>
     </div>
 
     <!-- game play -->
-
     <div id="scene-game-play" class="scene"">
+
+        <!-- card deck p1 -->
+        <div class="controller controller-p1">
+            <div id="card-decks-p1" class="card-decks-container">
+                <button id="card-deck-1-p1" class="card-deck">
+                    <div class="card card-deck-1"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
+                <button id="card-deck-2-p1" class="card-deck">
+                    <div class="card card-deck-2"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
+                <button id="card-deck-3-p1" class="card-deck">
+                    <div class="card card-deck-3"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
+            </div>
+        </div>
 
         <!-- game screen -->
         <div class="game-screen">
@@ -197,65 +217,33 @@
             </div>
         </div>
 
-        <div class="controller-container"> 
-            <!-- card deck p1 -->
-            <div class="controller controller-p1">
-                <div id="card-decks-p1" class="card-decks-container">
-                    <button id="card-deck-1-p1" class="card-deck">
-                        <div class="card card-deck-1"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                    <button id="card-deck-2-p1" class="card-deck">
-                        <div class="card card-deck-2"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                    <button id="card-deck-3-p1" class="card-deck">
-                        <div class="card card-deck-3"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                </div>
-            </div>
-
-            <!-- card deck p1 -->
-            <div class="controller controller-p2">
-                <div id="card-decks-p2" class="card-decks-container">
-                    <button id="card-deck-1-p2" class="card-deck">
-                        <div class="card card-deck-1"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                    <button id="card-deck-2-p2" class="card-deck">
-                        <div class="card card-deck-2"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                    <button id="card-deck-3-p2" class="card-deck">
-                        <div class="card card-deck-3"></div>
-                        <div class="card-deck-card-stack card-stack-1"></div>
-                        <div class="card-deck-card-stack card-stack-2"></div>
-                        <div class="card-deck-card-stack card-stack-3"></div>
-                        <div class="card-deck-card-stack card-stack-4"></div>
-                        <div class="card-deck-card-stack card-stack-5"></div>
-                    </button>
-                </div>
+        <!-- card deck p1 -->
+        <div class="controller controller-p2">
+            <div id="card-decks-p2" class="card-decks-container">
+                <button id="card-deck-1-p2" class="card-deck">
+                    <div class="card card-deck-1"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
+                <button id="card-deck-2-p2" class="card-deck">
+                    <div class="card card-deck-2"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
+                <button id="card-deck-3-p2" class="card-deck">
+                    <div class="card card-deck-3"></div>
+                    <div class="card-deck-card-stack card-stack-1"></div>
+                    <div class="card-deck-card-stack card-stack-2"></div>
+                    <div class="card-deck-card-stack card-stack-3"></div>
+                    <div class="card-deck-card-stack card-stack-4"></div>
+                    <div class="card-deck-card-stack card-stack-5"></div>
+                </button>
             </div>
         </div>
     </div>
@@ -263,6 +251,10 @@
     <!-- winner -->
 
     <div id="scene-winner" class="scene"">
+
+        <div class="controller controller-p1">
+            <button class="btn-select btn-select-p1 is-hidden">Ricomincia</button>
+        </div>
 
         <div class="game-screen">
             <section>
@@ -296,14 +288,8 @@
             </section>
         </div>
 
-        <div class="controller-container">
-            <div class="controller controller-p1">
-                <button class="btn-select btn-select-p1 is-hidden">Ricomincia</button>
-            </div>
-
-            <div class="controller controller-p2">
-                <button class="btn-select btn-select-p2 is-hidden">Ricomincia</button>
-            </div>
+        <div class="controller controller-p2">
+            <button class="btn-select btn-select-p2 is-hidden">Ricomincia</button>
         </div>
     </div>
     
