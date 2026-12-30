@@ -78,8 +78,28 @@ Power ON
 | RAM | 32GB DDR5 |
 | Storage | 1TB NVMe SSD |
 | Display outputs | DP-1, HDMI-1, DP-2 |
-| Network | Realtek RTL8111 (1GbE) |
+| Network | Realtek RTL8125 2.5GbE (rev 0c, XID 689) |
 | Audio | Realtek ALC256 (headphone jack + HDMI audio) |
+
+## Ethernet Driver — Kernel Upgrade
+
+The GMKtec G10 has a `Realtek RTL8125 2.5GbE` rev 0c (XID 689). The in-kernel `r8169` driver only supports this chip since kernel 6.15. Debian 13 (trixie) ships with 6.12 — install the backports kernel.
+
+```
+echo "deb http://deb.debian.org/debian trixie-backports main" > /etc/apt/sources.list.d/backports.list
+apt update
+apt -t trixie-backports install linux-image-amd64
+reboot
+```
+
+After reboot, verify the interface appears:
+
+```
+ip a
+# look for eno1 (or enp2s0) with a link/ether address
+```
+
+The interface also has altnames `enp2s0` and `enx8447098ec38c`.
 
 ## Step-by-step setup
 
@@ -134,7 +154,7 @@ systemctl reload nginx
 **Option B: Local network with rsync**
 ```
 # From your laptop:
-rsync -avz ./user@192.168.1.10:/var/www/radix-card-game/
+rsync -avz ./user@192.168.100.9:/var/www/radix-card-game/
 ```
 
 **Option C: USB stick**
@@ -853,50 +873,86 @@ nothing starts, X shuts down        → .xinitrc uses exec and the autostart
                                      guarantees the disk is mounted before X.
 ```
 
-## Remote Access & File Management (Mac → Linux)
+## Network Configuration
 
-**Connection:** Direct ethernet cable (no internet needed)
+The device uses ifupdown (`/etc/network/interfaces`), not NetworkManager or systemd-networkd. The Ethernet interface appears as `eno1` (with altnames `enp2s0` and `enx8447098ec38c`).
 
-- Mac has SSH built-in, nothing to install
+### Static Dual-IP Setup
 
-**Setup Static IPs:**
-
-```bash
-# Mac: System Settings → Network → Ethernet → Manual
-# IP: 192.168.1.20 / Mask: 255.255.255.0
-
-# Linux:
-nmcli con mod "Wired" ipv4.addresses 192.168.1.10/24
-nmcli con mod "Wired" ipv4.method manual
-nmcli con up "Wired"
-```
-
-**Connect & Basic Commands:**
+Two IP addresses on a single interface — the maintenance IP is always active, the studio VLAN IP is for deployments.
 
 ```bash
-ssh user@192.168.1.10                    # connect
-ssh user@192.168.1.10 "sudo reboot"     # remote reboot
-ssh user@192.168.1.10 "pkill chromium && /path/to/start_kiosk.sh"  # restart browser
+cat > /etc/network/interfaces << 'EOF'
+# Loopback
+auto lo
+iface lo inet loopback
+
+# Ethernet — maintenance IP (always on, no gateway)
+auto eno1
+iface eno1 inet static
+  address 10.55.0.1/24
+
+# Studio VLAN IP (for kiosk deployments)
+iface eno1 inet static
+  address 192.168.100.9/24
+  gateway 192.168.100.1
+  dns-nameservers 1.1.1.1 8.8.8.8
+EOF
 ```
 
-**Update Files (images, JSON, HTML...):**
+Apply and verify:
 
-```bash
-scp newimage.jpg user@192.168.1.10:/path/to/assets/   # single file
-scp -r ./assets/ user@192.168.1.10:/path/to/assets/   # whole folder
+```
+systemctl restart networking
+ip a
+ping 1.1.1.1
+ping github.com
 ```
 
-**GUI Tools (easier):**
+### Wi-Fi Blacklist
 
-- **Cyberduck** — drag & drop file transfer (SFTP)
-- **VSCode + Remote SSH extension** — edit files directly on Linux
+The built-in Wi-Fi chip uses `rtw88_8822ce`. Blacklist it so `wlp1s0` never appears:
 
-**Avoid Cache Issues After Updates:**
-
-```javascript
-fetch('data.json?t=' + Date.now())  // cache busting
+```
+echo -e "blacklist rtw88_8822ce\nblacklist rtw88_8822cu\nblacklist rtw88_pci\nblacklist rtw88_core" > /etc/modprobe.d/blacklist-wifi.conf
+ip link set wlp1s0 down
+update-initramfs -u
 ```
 
-```html
-<img src="image.jpg?v=2">
+Reboot and confirm `ip a` shows only `lo` and `eno1`.
+
+### Maintenance: Direct Laptop Connection
+
+With the Ethernet cable unplugged, the device sits at `10.55.0.1/24` with zero traffic — no default gateway, no DNS.
+
+**Laptop (Windows)** — set static IP, no gateway:
+
 ```
+Control Panel → Network → Ethernet → IPv4 → Manual
+  IP: 10.55.0.10/24
+  Gateway: (leave empty)
+  DNS: (leave empty)
+```
+
+Then `ssh root@10.55.0.1`.
+
+**Laptop (Mac / Linux)**:
+
+```
+sudo ip addr add 10.55.0.10/24 dev eth0   # adjust interface name
+ssh root@10.55.0.1
+```
+
+**On-demand internet during maintenance** (non-persistent — lost on reboot):
+
+```
+# On device:
+ip route add default via 10.55.0.10
+echo "nameserver 1.1.1.1" > /etc/resolv.conf
+
+# On Windows laptop: share internet via ICS
+# On Mac: System Settings → Sharing → Internet Sharing
+# On Linux: iptables masquerade / dnsmasq
+```
+
+Remove with `ip route del default` or reboot.

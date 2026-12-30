@@ -54,4 +54,14 @@ Icon
 # -------------DEV-------------
 
 /node_modules
-app/node_modules
+/app/node_modules
+
+# --- Kilo ---------------------------------------------------------------
+.kilo/plans/
+.kilo/node_modules
+.kilo/package.json
+.kilo/package-lock.json
+.kilo/pnpm-lock.yaml
+.kilo/bun.lock
+.kilo/yarn.lock
+.kilo/agent-manager.json
