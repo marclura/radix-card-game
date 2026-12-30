@@ -1,0 +1,13 @@
+Host g10-studio
+  HostName 192.168.100.9
+  User root
+  Port 22
+  IdentityFile ~/.ssh/kilo-g10-key
+  StrictHostKeyChecking accept-new
+
+Host g10-maint
+  HostName 10.55.0.1
+  User root
+  Port 22
+  IdentityFile ~/.ssh/kilo-g10-key
+  StrictHostKeyChecking accept-new

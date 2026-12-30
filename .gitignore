@@ -65,3 +65,7 @@ Icon
 .kilo/bun.lock
 .kilo/yarn.lock
 .kilo/agent-manager.json
+
+# Kilo SSH keys (sensitive — keep out of repo)
+.kilo/ssh/keys/
+.kilo/ssh/config.local

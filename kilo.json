@@ -2,7 +2,8 @@
   "commands": {
     "build": "cd app && npx gulp css",
     "dev": "cd app && npx gulp",
-    "watch": "cd app && npx gulp"
+    "watch": "cd app && npx gulp",
+    "ssh-test": "ssh g10-studio \"echo connected; uname -a; uptime\""
   },
   "git": {
     "enabled": false

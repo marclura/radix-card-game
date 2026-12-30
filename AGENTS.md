@@ -38,3 +38,7 @@ See `docs/setup/gmktec-g10-setup.md` — read it for all kiosk details. Edit it 
 - Do not change structural IDs in `index.html` without understanding the scene lifecycle
 - After Stylus edits, verify with `cd app && npx gulp css`
 - When editing `docs/setup/gmktec-g10-setup.md`, match the existing style: concise, command-focused, same ordering
+
+## SSH Testing
+See `.kilo/agent/ssh-test.md` for remote testing on the GMKtec G10 kiosk.
+Before any SSH task, read `docs/setup/gmktec-g10-setup.md` for full hardware/OS/network/autostart context.
