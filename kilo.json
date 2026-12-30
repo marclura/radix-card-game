@@ -1,4 +1,5 @@
 {
+  "$schema": "https://app.kilo.ai/config.json",
   "commands": {
     "build": "cd app && npx gulp css",
     "dev": "cd app && npx gulp",

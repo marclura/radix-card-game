@@ -304,15 +304,15 @@ su -c "apt install -y pulseaudio pulseaudio-utils"
 su -c "/usr/sbin/usermod -aG audio user1"
 ```
 
-Sink names on this machine:
+Sink names on this machine (current — USB DAC):
 ```
-0   alsa_output.pci-0000_04_00.6.analog-stereo   [Headphone Jack]
-1   alsa_output.pci-0000_04_00.1.hdmi-stereo     [HDMI]
+0   alsa_output.usb-C-Media_Electronics_Inc._USB_Audio_Device-00.analog-stereo   [USB DAC]
+1   alsa_output.pci-0000_04_00.1.hdmi-stereo                                     [HDMI]
 ```
 
-Test the headphone jack:
+Test the USB DAC:
 ```
-pactl set-default-sink alsa_output.pci-0000_04_00.6.analog-stereo
+pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_Audio_Device-00.analog-stereo
 speaker-test -c 2
 ```
 
@@ -404,7 +404,12 @@ xinput list	# find the two touch device IDs
 ```
 
 Both touchscreens share the same name (`SiS HID Touch Controller`), so map by ID.
-IDs on this machine: `10` (left) and `11` (right) — stable across reboots. The autostart script also dynamically detects them by name, which is more robust.
+IDs on this machine: `11` (left) and `12` (right) — stable across reboots. The autostart script also dynamically detects them by name, which is more robust.
+
+**Important:** Each touchscreen has two USB-C ports. Always use the **PC** port —
+the "tablet/phone" port provides power output (OTG) and will not send
+touch data to the computer. A charge-only USB cable (no data lines) will
+also prevent detection — use a full-featured data cable.
 
 ```
 # ← verify which ID is physically left vs right
@@ -577,8 +582,8 @@ xset s noblank
 # start PulseAudio (chromium needs a sound server, raw ALSA is not enough)
 pulseaudio --start 2>/dev/null
 sleep 1
-# set default output to headphone jack (change sink name for HDMI later)
-pactl set-default-sink alsa_output.pci-0000_04_00.6.analog-stereo 2>/dev/null
+# set default output to USB DAC (change sink name for different hardware)
+pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._USB_Audio_Device-00.analog-stereo 2>/dev/null
 echo "audio sink: $(pactl get-default-sink 2>/dev/null)"
 
 # chromium watchdog — restart on crash
@@ -769,6 +774,14 @@ xset s noblank      # don't blank screen
 
 ```
 ⚠️  Touch screens not mapped correctly → xinput map-to-output
+⚠️  Touch screen not detected → check USB-C port type on the touchscreen.
+    Use the **PC** port, NOT the "tablet/phone" port — the latter provides
+    power out (OTG) and will not pass touch data. Some USB cables are
+    charge-only (no data lines); swap to a known-good data cable.
+⚠️  USB-C dongle hub fails or touch stops working → try a different
+    USB-C cable (must be full-featured data cable). Also check that
+    touchscreens are plugged into the dongle's USB-A ports, not the
+    phone/tablet port on the touchscreen itself.
 ⚠️  USB ports change ttyUSB0/1 → fix with udev rules
 ⚠️  Chromium asks to restore session after crash → --disable-restore-session-state
 ⚠️  Screen goes to sleep → xset -dpms + s off
