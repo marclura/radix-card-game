@@ -1,0 +1,10 @@
+{
+  "commands": {
+    "build": "cd app && npx gulp css",
+    "dev": "cd app && npx gulp",
+    "watch": "cd app && npx gulp"
+  },
+  "git": {
+    "enabled": false
+  }
+}
