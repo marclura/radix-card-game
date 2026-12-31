@@ -5,6 +5,7 @@ import * as Settings from './../../../data/settings.js'
 import * as Characters from './../../../data/characters.js'
 import { generateCharacterCard, translateSkillKey, formatSeconds } from './../core/Utils.js'
 import { playSound, preloadSounds } from './../core/Audio.js'
+import { logInfo, logError } from './../core/Logger.js'
 
 // ===== animation parameters (tweak here) =====
 const ANIM = {
@@ -98,7 +99,7 @@ export function onEnter() {
     }
 
     startTimer(() => {
-        console.log("gameIsOver")
+        logInfo('game', 'timer expired, game ended')
         EventBus.emit('scene:winner')
     })
 }
@@ -231,7 +232,7 @@ function updateSkillBars(id) {
     } else if (id === 1) {
         characterCard = document.querySelector('#game-character-p2')
     } else {
-        console.error(`updateSkillBars: invalid player id ${id}`)
+        logError('game', `updateSkillBars: invalid playerId=${id}`)
         return
     }
 

@@ -6,6 +6,7 @@ import * as bet from '../scenes/bet.js'
 import * as gamePlay from '../scenes/gamePlay.js'
 import * as winner from '../scenes/winner.js'
 import { SETTINGS } from '../../../data/settings.js'
+import { logInfo, logError } from './Logger.js'
 
 // Transition timing parameters (ms)
 const TRANSITION_FADE_TO_WHITE_DURATION    = 800  // step 1 - overlay fade to white
@@ -71,9 +72,11 @@ const SceneManager = {
 
         try {
             if (!scenes[sceneName]) {
-                console.error(`SceneManager: unknown scene "${sceneName}"`)
+                logError('scene', `unknown scene "${sceneName}"`)
                 return
             }
+
+            logInfo('scene', `→ ${sceneName} (${showTitle ? SCENE_TITLES[sceneName] || '' : 'no title'})`)
 
             const newScene = scenes[sceneName]
             const title = SCENE_TITLES[sceneName]

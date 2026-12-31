@@ -2,6 +2,7 @@ import EventBus from '../core/EventBus.js'
 import Store from '../core/Store.js'
 import * as Characters from '../../../data/characters.js'
 import { playSound } from './../core/Audio.js'
+import { logError } from './../core/Logger.js'
 
 let p1Ready = false
 let p2Ready = false
@@ -102,7 +103,7 @@ export function onEnter() {
                 if (Store.players[0].character !== Store.players[1].character) {
                     EventBus.emit('scene:bet')
                 } else {
-                    console.error('Both players cannot have the same character')
+                    logError('interaction', 'same character selected (validation error)')
                 }
             }
         }
@@ -124,7 +125,7 @@ export function onEnter() {
                 if (Store.players[0].character !== Store.players[1].character) {
                     EventBus.emit('scene:bet')
                 } else {
-                    console.error('Both players cannot have the same character')
+                    logError('interaction', 'same character selected (validation error)')
                 }
             }
         }

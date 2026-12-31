@@ -1,6 +1,7 @@
 import EventBus from '../core/EventBus.js'
 import { resetStore } from '../core/Store.js'
 import { playSound } from './../core/Audio.js'
+import { logInfo } from './../core/Logger.js'
 
 let p1Ready = false
 let p2Ready = false
@@ -26,7 +27,10 @@ export function onEnter() {
 
             playSound("assets/sounds/select.mp3")
 
-            if (p1Ready && p2Ready) EventBus.emit('scene:characterSelect')
+            if (p1Ready && p2Ready) {
+              logInfo('interaction', 'both players ready')
+              EventBus.emit('scene:characterSelect')
+            }
         }
     }, { signal: controller.signal })
 
@@ -37,7 +41,10 @@ export function onEnter() {
 
             playSound("assets/sounds/select.mp3")
 
-            if (p1Ready && p2Ready) EventBus.emit('scene:characterSelect')
+            if (p1Ready && p2Ready) {
+              logInfo('interaction', 'both players ready')
+              EventBus.emit('scene:characterSelect')
+            }
         }
     }, { signal: controller.signal })
 }

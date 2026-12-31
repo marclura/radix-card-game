@@ -3,6 +3,7 @@ import Store from '../core/Store.js'
 import * as Settings from './../../../data/settings.js'
 import * as Characters from './../../../data/characters.js'
 import { playSound } from './../core/Audio.js'
+import { logInfo } from './../core/Logger.js'
 
 let p1Ready = false
 let p2Ready = false
@@ -121,7 +122,10 @@ export function onEnter() {
             updateBetButtonsDisabledState()
             playSound("assets/sounds/select.mp3")
 
-            if (p1Ready && p2Ready) EventBus.emit('scene:gamePlay')
+            if (p1Ready && p2Ready) {
+              logInfo('interaction', `both players confirmed bet (p1=${Store.players[0].bet}, p2=${Store.players[1].bet})`)
+              EventBus.emit('scene:gamePlay')
+            }
         }
     }, { signal: controller.signal })
 
@@ -132,7 +136,10 @@ export function onEnter() {
             updateBetButtonsDisabledState()
             playSound("assets/sounds/select.mp3")
 
-            if (p1Ready && p2Ready) EventBus.emit('scene:gamePlay')
+            if (p1Ready && p2Ready) {
+              logInfo('interaction', `both players confirmed bet (p1=${Store.players[0].bet}, p2=${Store.players[1].bet})`)
+              EventBus.emit('scene:gamePlay')
+            }
         }
     }, { signal: controller.signal })
 }

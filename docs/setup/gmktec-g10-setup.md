@@ -128,21 +128,32 @@ ufw status numbered
 
 ## Update the website
 
+### Deploy under overlayroot (two-reboot sequence)
+
+With the root filesystem in read-only overlay mode, writes to `/var/www/` land in
+tmpfs and are lost on reboot. To deploy code changes:
+
 ```
+# Step 1: Disable overlayroot, reboot into RW
+ssh g10-studio
+sudo sed -i 's/^OVERLAYROOT_MODE=.*/OVERLAYROOT_MODE=disabled/' /etc/overlayroot.conf
+sudo reboot                     # machine reboots, comes back writable
+
+# Step 2: Deploy code (wait for machine to be back up first)
+ssh g10-studio
 cd /var/www/radix-card-game
-
 git pull
-
 chown -R www-data:www-data /var/www/radix-card-game
 
-systemctl reload nginx
+# Step 3: Re-enable overlayroot, reboot back to RO
+sudo sed -i 's/^OVERLAYROOT_MODE=.*/OVERLAYROOT_MODE=tmpfs/' /etc/overlayroot.conf
+sudo reboot                     # machine reboots, comes back read-only
 ```
 
-### Content Updates
+### Content Updates (no overlayroot)
 
-Four options, from simplest to most automated:
+If overlayroot is not yet installed, a simple git pull suffices:
 
-**Option A: Pull from git (recommended)**
 ```
 ssh user@ip
 cd /var/www/radix-card-game
@@ -150,18 +161,6 @@ git pull
 chown -R www-data:www-data /var/www/radix-card-game
 systemctl reload nginx
 ```
-
-**Option B: Local network with rsync**
-```
-# From your laptop:
-rsync -avz ./user@192.168.100.9:/var/www/radix-card-game/
-```
-
-**Option C: USB stick**
-Script watches for USB mount, copies files, restarts services.
-
-**Option D: Over the air**
-Server pulls updates on a schedule, reloads the page.
 
 ## Nginx
 
@@ -205,7 +204,7 @@ server {
 	listen 80;
 	server_name localhost;	# local only, so we don't care about domain name
 
-	root /var/www/radix-card-game;	# this is where your static files live
+	root /var/www/radix-card-game/app;	# this is where your static files live
 
 	index index.html;	# which file to serve when someone hits /
 
@@ -650,17 +649,14 @@ WantedBy=multi-user.target
 
 The autostart script already wraps chromium in a `while true` loop — no separate systemd service needed for the browser.
 
-**Page-level Watchdog:**
+**Page-level Watchdog — PageWatchdog.js:**
 
-```javascript
-// In your webpage — auto reload if something goes wrong
-window.onerror = () => location.reload()
-
-// Heartbeat check to backend
-setInterval(() => {
-    fetch('/ping').catch(() => location.reload())
-}, 5000)
-```
+The browser-side watchdog (`app/src/js/core/PageWatchdog.js`) fetches
+`/heartbeat.json` every 10s and compares the embedded timestamp with
+`Date.now()`. If the heartbeat is older than 35s, it calls
+`location.reload()`. It also handles `window.onerror` to reload on any
+uncaught JS error. The heartbeat JSON file is written every 5s by the
+`kiosk-logger` service.
 
 ## Autologin
 
@@ -718,9 +714,18 @@ nano /home/user1/.bash_profile
 
 ```bash
 if [[ -z $DISPLAY ]] && [[ $(tty) == /dev/tty1 ]]; then
-    startx
+    echo "$(date '+%F %T') X session start/restart" >> /var/log/kiosk/kiosk-events.log
+    while true; do
+        startx
+        echo "$(date '+%F %T') X session exited, restarting" >> /var/log/kiosk/kiosk-events.log
+        sleep 2
+    done
 fi
 ```
+
+The `while true` loop wraps `startx` so that if Xorg crashes, the shell respawns
+it automatically. Without this loop, an Xorg crash would leave the shell at a
+prompt on tty1 with no display.
 
 ## Verify
 
@@ -762,12 +767,230 @@ xset s noblank      # don't blank screen
 # In autostart script
 ```
 
-**Filesystem Protection:**
+**Filesystem Protection — Read-Only Root (overlayroot):**
+
+The machine can be unplugged at random moments. Protect the SSD from
+filesystem corruption by making the root filesystem read-only with
+`overlayroot`. All writes go to a tmpfs overlay (RAM). Nothing touches the
+underlying ext4. On reboot, the overlay is discarded — the FS is always
+clean.
+
 ```bash
-# Risk: power cut mid-write = corrupt filesystem
-# Solution: read-only root filesystem (advanced)
-# OR: at minimum, use journaled filesystem (ext4 default ✅)
-# OR: overlay filesystem (Raspberry Pi recommended)
+# Install overlayroot
+apt install -y overlayroot
+
+# Enable it
+sed -i 's/^OVERLAYROOT_MODE=.*/OVERLAYROOT_MODE=tmpfs/' /etc/overlayroot.conf
+
+# Journal should also go to RAM to avoid writes to the RO layer
+sed -i 's/^#\?Storage=.*/Storage=volatile/' /etc/systemd/journald.conf
+echo 'SystemMaxUse=16M' | tee -a /etc/systemd/journald.conf
+
+# Disable swap (no point on RO)
+swapoff -a
+systemctl mask swap.target
+
+reboot
+```
+
+After reboot, verify:
+```bash
+findmnt / | grep overlay       # root = overlayroot, upperdir = tmpfs
+sudo touch /mnt/root-ro/x      # must fail: Read-only file system
+sudo touch /x && ls /x         # succeeds — lands in tmpfs, gone on reboot
+```
+
+**Writable log directory under RO:**
+
+Logs must survive reboots, so `/var/log/kiosk/` needs to bypass the overlay
+and write directly to the underlying ext4.
+
+```bash
+# Create the log directory before enabling RO
+mkdir -p /var/log/kiosk
+
+# Add passthrough path to overlayroot config
+echo 'OVERLAYROOT_WRITABLE_PATHS="/var/log/kiosk"' >> /etc/overlayroot.conf
+```
+
+After reboot, verify the passthrough:
+```bash
+df /var/log/kiosk       # should show /dev/sdaX (the root partition), not overlay
+sudo touch /var/log/kiosk/test && ls /var/log/kiosk/test
+sudo rm /var/log/kiosk/test
+```
+
+**Write behavior with this config:**
+| Location | Writable? | Survives reboot? | Note |
+|----------|-----------|-----------------|------|
+| `/dev/shm/` | Yes | No | tmpfs, always writable |
+| `/var/log/kiosk/` | Yes | Yes | Passthrough to ext4 |
+| `/var/www/` | No* | N/A | Overlay-protected |
+| `/home/` | No* | N/A | Overlay-protected |
+
+*Unless also added to `OVERLAYROOT_WRITABLE_PATHS`
+
+---
+
+**Kernel Watchdog (systemd + sysctl):**
+
+systemd's built-in hardware watchdog support pings `/dev/watchdog` and
+reboots if the system stops responding for 15 seconds. Plus `kernel.panic=10`
+for automatic reboot on kernel panic.
+
+```bash
+# Enable hardware watchdog (15s timeout)
+sed -i 's/^#\?RuntimeWatchdogSec=.*/RuntimeWatchdogSec=15/' /etc/systemd/system.conf
+
+# Auto-reboot 10s after kernel panic
+echo 'kernel.panic = 10' | tee /etc/sysctl.d/90-kiosk.conf
+
+reboot
+```
+
+Verification after reboot:
+```bash
+grep RuntimeWatchdogSec /etc/systemd/system.conf  # → 15
+cat /proc/sys/kernel/panic                         # → 10
+```
+
+---
+
+**Shell Logger + kiosk-logger service:**
+
+The `kiosk-logger` service maintains a structured event log and heartbeat
+file for the browser watchdog.
+
+`/usr/local/bin/kiosk-logger`:
+```bash
+#!/bin/bash
+# kiosk-logger: event log + heartbeat for the Radix card game kiosk.
+#  - /var/log/kiosk/kiosk-events.log — persistent event log (ext4 passthrough)
+#  - /dev/shm/kiosk-events.log       — live event log (tmpfs)
+#  - /dev/shm/kiosk.alive            — mtime heartbeat for the page watchdog
+#  - /var/www/radix-card-game/app/heartbeat.json — JSON timestamp for JS watchdog
+
+mkdir -p /var/log/kiosk
+echo "$(date '+%F %T') kiosk-logger start" >> /var/log/kiosk/kiosk-events.log
+echo "$(date '+%F %T') kiosk-logger start" > /dev/shm/kiosk-events.log
+
+while true; do
+  touch /dev/shm/kiosk.alive
+  echo "{\"ts\":$(date +%s%3N)}" > /var/www/radix-card-game/app/heartbeat.json
+  sleep 5
+done
+```
+
+`/etc/systemd/system/kiosk-logger.service`:
+```
+[Unit]
+Description=Kiosk Event Logger + Heartbeat
+After=network.target nginx.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/kiosk-logger
+Restart=always
+RestartSec=3
+User=www-data
+Group=www-data
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start:
+```bash
+systemctl daemon-reload
+systemctl enable kiosk-logger
+systemctl start kiosk-logger
+```
+
+Test:
+```bash
+systemctl status kiosk-logger
+cat /dev/shm/kiosk-events.log
+cat /var/log/kiosk/kiosk-events.log
+```
+
+**Permission fix for user1:** The kiosk-logger runs as `www-data` and creates
+`/var/log/kiosk/kiosk-events.log` owned by `www-data:www-data`. The autostart
+and .bash_profile scripts run as `user1`. Add `user1` to the `www-data` group
+so it can append to the events log:
+
+```bash
+usermod -aG www-data user1
+chmod 775 /var/log/kiosk
+chmod 664 /var/log/kiosk/kiosk-events.log
+```
+
+(Group membership takes effect on next login — a reboot or `kill -9` of the
+login shell forces re-login.)
+
+---
+
+**Augment the autostart script** (`/home/user1/.config/openbox/autostart`):
+
+Add event-log lines at key moments, writing to the persistent path. After
+the `exec > /home/user1/kiosk.log 2>&1` line, add:
+
+```bash
+echo "$(date '+%F %T') autostart begin" >> /var/log/kiosk/kiosk-events.log
+```
+
+Before the chromium watchdog loop, add:
+
+```bash
+echo "$(date '+%F %T') chromium start" >> /var/log/kiosk/kiosk-events.log
+```
+
+After the `wait "$CHROMIUM_PID"` line (before the `echo "chromium exited"`), add:
+
+```bash
+echo "$(date '+%F %T') chromium exited (restarting)" >> /var/log/kiosk/kiosk-events.log
+```
+
+---
+
+**Augment `.bash_profile`** (`/home/user1/.bash_profile`):
+
+Add an `X session start/restart` event line before `startx`:
+
+```bash
+echo "$(date '+%F %T') X session start/restart" >> /var/log/kiosk/kiosk-events.log
+```
+
+After editing, the file should look like:
+
+```bash
+if [[ -z $DISPLAY ]] && [[ $(tty) == /dev/tty1 ]]; then
+    echo "$(date '+%F %T') X session start/restart" >> /var/log/kiosk/kiosk-events.log
+    startx
+fi
+```
+
+---
+
+**Test scripts:**
+
+Copy `test/` from the repository to the G10 and run:
+
+```bash
+# Pre-flight check
+bash test/check-status.sh
+
+# Level 1: Chromium crash → auto-restart (~10s)
+bash test/test-a-crash-restart.sh
+
+# Level 2: Page freeze → watchdog reload (~60s)
+bash test/test-b-freeze-watchdog.sh
+
+# Level 3: Xorg crash → session restart (~90s, screen goes black)
+bash test/test-c-xorg-crash.sh
+
+# Level 4: Kernel panic → hardware watchdog reboot (RUN LAST, ~5 min)
+# Run from a screen session that survives SSH loss
+bash test/test-d-kernel-panic.sh
 ```
 
 ### Common Gotchas

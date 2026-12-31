@@ -6,6 +6,8 @@
 // resolves when the sound has finished playing, so game logic can follow the
 // real playback length instead of a fixed delay.
 
+import { logError } from './Logger.js'
+
 class AudioEngine {
     #ctx = null            // lazy AudioContext (created on first play)
     #buffers = new Map()   // filePath -> AudioBuffer
@@ -61,7 +63,7 @@ class AudioEngine {
     // fire-and-forget: failures are logged but never thrown.
     preload(filePaths) {
         for (const filePath of filePaths) {
-            this.#load(filePath).catch(e => console.error("Audio preload error:", e))
+            this.#load(filePath).catch(e => logError('audio', `load failed: ${filePath} — ${e.message}`))
         }
     }
 
@@ -100,7 +102,7 @@ class AudioEngine {
 
             return promise
         } catch (e) {
-            console.error("Audio error:", e)
+            logError('audio', `play failed: ${filePath} — ${e.message}`)
             return false
         }
     }
@@ -121,7 +123,7 @@ class AudioEngine {
             source.connect(ctx.destination)
             source.start()
         } catch (e) {
-            console.error("Audio error:", e)
+            logError('audio', `play failed: ${filePath} — ${e.message}`)
         }
     }
 }

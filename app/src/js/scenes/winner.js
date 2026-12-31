@@ -3,6 +3,7 @@ import Store from '../core/Store.js'
 import * as Characters from './../../../data/characters.js'
 import { generateCharacterCard } from './../core/Utils.js'
 import { playSound, playTickSound } from './../core/Audio.js'
+import { logInfo } from './../core/Logger.js'
 
 // ===== animation parameters (tweak here) =====
 const ANIM = {
@@ -213,6 +214,11 @@ export function onEnter() {
     } else if (p2.score > p1.score) {
         winner = 1
     }
+
+    // log winner result
+    if (winner === 0) logInfo('game', 'winner: P1')
+    else if (winner === 1) logInfo('game', 'winner: P2')
+    else logInfo('game', 'winner: tie')
 
     // initial values (the final score is displayed directly, no count-up)
     finalScoreP1.textContent = p1.score

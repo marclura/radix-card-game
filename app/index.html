@@ -293,5 +293,51 @@
         </div>
     </div>
     
+<div id="log-viewer" style="display:none; position:fixed; top:0; right:0; width:400px; height:100%; background:#111; color:#eee; z-index:9999; padding:16px; font-family:monospace; font-size:12px; overflow-y:auto;">
+  <div id="log-viewer-toolbar">
+    <button id="log-download">Download</button>
+    <button id="log-clear">Clear</button>
+    <button id="log-close">Close</button>
+  </div>
+  <ul id="log-viewer-entries"></ul>
+</div>
+
+<script type="module">
+  import { getLogEntries, downloadLog, clearLog } from './src/js/core/Logger.js'
+
+  const viewer = document.querySelector('#log-viewer')
+  const entriesEl = document.querySelector('#log-viewer-entries')
+  let tapCount = 0
+  let tapTimer = null
+
+  function renderEntries() {
+    entriesEl.innerHTML = ''
+    const entries = getLogEntries().slice().reverse()
+    entries.forEach(e => {
+      const li = document.createElement('li')
+      li.style.cssText = `color:${e.level === 'ERROR' ? '#f55' : e.level === 'WARN' ? '#fa0' : '#eee'}; margin-bottom:4px;`
+      li.textContent = `${e.ts.slice(11, 19)} [${e.level}] ${e.category}: ${e.message}`
+      entriesEl.append(li)
+    })
+  }
+
+  document.addEventListener('click', (e) => {
+    const rect = document.documentElement.getBoundingClientRect()
+    if (e.clientX > rect.width - 60 && e.clientY < 60) {
+      tapCount++
+      clearTimeout(tapTimer)
+      tapTimer = setTimeout(() => { tapCount = 0 }, 2000)
+      if (tapCount >= 5) {
+        tapCount = 0
+        renderEntries()
+        viewer.style.display = 'block'
+      }
+    }
+  })
+
+  document.querySelector('#log-download').addEventListener('click', downloadLog)
+  document.querySelector('#log-clear').addEventListener('click', () => { clearLog(); renderEntries() })
+  document.querySelector('#log-close').addEventListener('click', () => { viewer.style.display = 'none' })
+</script>
 </body>
 </html>
